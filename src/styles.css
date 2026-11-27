@@ -493,3 +493,8 @@ header h1 button.home:focus-visible { outline: 2px solid var(--accent); outline-
 .views button.chip svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .shelf a.link.repo { font-size: 13px; color: var(--dim); text-decoration: underline; padding: 4px 0; align-self: flex-start; }
+
+/* A modal with unsaved text does not close on an outside click; it nudges to say Save or Cancel. */
+.sheet.nudge { animation: sheet-nudge .28s ease-out; }
+@keyframes sheet-nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } 85% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .sheet.nudge { animation: none; } }

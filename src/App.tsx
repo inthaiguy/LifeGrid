@@ -461,6 +461,26 @@ export default function App() {
 }
 
 /** Bring in a life sheet kept elsewhere: pasted cells from Google Sheets or Excel, or a CSV file. */
+/**
+ * Backdrop of a modal. It closes the modal only for a deliberate click on the backdrop itself: the press must
+ * start and end there (so dragging a text selection out of a field does not count), and nothing typed may be
+ * unsaved. With unsaved text the sheet nudges instead, and Cancel or Save decide.
+ */
+function useBackdrop(onClose: () => void, dirty: boolean) {
+  const down = useRef(false);
+  return {
+    onPointerDown: (e: React.PointerEvent) => { down.current = e.target === e.currentTarget; },
+    onClick: (e: React.MouseEvent) => {
+      const own = down.current && e.target === e.currentTarget;
+      down.current = false;
+      if (!own) return;
+      if (!dirty) { onClose(); return; }
+      const sheet = e.currentTarget.querySelector('.sheet');
+      if (sheet) { sheet.classList.remove('nudge'); void sheet.getBoundingClientRect(); sheet.classList.add('nudge'); }
+    },
+  };
+}
+
 function Importer({ s, onClose, onImport }: { s: State; onClose: () => void; onImport: (p: Parsed, birth?: { when: YM; place: string }) => void }) {
   const [text, setText] = useState('');
   const p = text.trim() ? parseSheet(text) : null;
@@ -474,9 +494,10 @@ function Importer({ s, onClose, onImport }: { s: State; onClose: () => void; onI
   const kept = p && s.birth ? Object.keys(p.cells).filter((at) => s.cells[at] && !s.cells[at].p).length : 0;
   const birthOk = !!s.birth || (/^(18|19|20)\d\d$/.test(by) && !!bm && !!place.trim());
   const file = (f?: File) => { if (f) f.text().then(setText); };
+  const backdrop = useBackdrop(onClose, !!text.trim());
   return (
-    <div className="scrim" onClick={onClose}>
-      <form className="sheet importer" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (p && birthOk) onImport(p, s.birth ? undefined : { when: ym(+by, +bm), place: place.trim() }); }}>
+    <div className="scrim" {...backdrop}>
+      <form className="sheet importer" onSubmit={(e) => { e.preventDefault(); if (p && birthOk) onImport(p, s.birth ? undefined : { when: ym(+by, +bm), place: place.trim() }); }}>
         <h3>Import a life sheet</h3>
         <p className="help">One row per year, one column per month. Copy the cells from Google Sheets or Excel and paste them here, or choose a CSV file or a Life Grid JSON export. Nothing leaves this device.</p>
         <textarea {...NOFILL} rows={5} placeholder="Paste your sheet here" value={text} onChange={(e) => setText(e.target.value)} />
@@ -505,9 +526,10 @@ function CellEditor({ s, at, onClose, onSave }: { s: State; at: YM; onClose: () 
   const cur = s.cells[at];
   const [t, setT] = useState(cur?.t || '');
   const home = homeAt(s, at);
+  const backdrop = useBackdrop(onClose, t.trim() !== (cur?.t || ''));
   return (
-    <div className="scrim" onClick={onClose}>
-      <form className="sheet" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(t); }}>
+    <div className="scrim" {...backdrop}>
+      <form className="sheet" onSubmit={(e) => { e.preventDefault(); onSave(t); }}>
         <h3>{fmt(at)} <span className="dim">· age {yOf(at) - s.birth!.y}{home ? <span title={home}>{` · ${short(home)}`}</span> : ''}</span> <a className="photos" href={photosLink(at)} target="_blank" rel="noopener noreferrer" title={`Your Google Photos from ${fmt(at)}`} aria-label={`Your Google Photos from ${fmt(at)}`}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path fill="#ea4335" d="M12 2a5 5 0 0 1 5 5v5h-5z" /><path fill="#4285f4" d="M22 12a5 5 0 0 1-5 5h-5v-5z" />
