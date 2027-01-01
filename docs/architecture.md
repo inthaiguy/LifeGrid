@@ -61,3 +61,9 @@ user edits / answers ───────────────────�
 
 `UNLOCK_ALL` in `src/views.ts` opens every view regardless of how full the grid is. Set it to `false`
 for the normal unlock-by-progress behaviour.
+
+## The intro page
+
+`public/lifegrid/` is a static copy of the intro page at https://ourok.com/lifegrid, served at `/lifegrid`.
+It is written by `scripts/sync-landing.mjs`; only its Import button (`src/landing.ts`) is code from this
+repository. See [landing-page.md](landing-page.md).

@@ -31,8 +31,11 @@ function pack(p: Shared): string {
   ].join('\n');
 }
 
-export async function encode(s: State): Promise<string> {
-  const payload: Shared = { name: s.name, birth: s.birth, death: s.death, homes: s.homes, stays: s.stays, cells: s.cells, t: pending(s).map((n) => STAGES.indexOf(n)) };
+export const encode = (s: State): Promise<string> =>
+  encodeShared({ name: s.name, birth: s.birth, death: s.death, homes: s.homes, stays: s.stays, cells: s.cells, t: pending(s).map((n) => STAGES.indexOf(n)) });
+
+/** The link payload for a life that is not a full app State, such as a file read on the intro page. Needs a birth month. */
+export async function encodeShared(payload: Shared): Promise<string> {
   const z = await pipe(new TextEncoder().encode(pack(payload)), new CompressionStream('deflate-raw'));
   let bin = '';
   for (const b of z) bin += String.fromCharCode(b);

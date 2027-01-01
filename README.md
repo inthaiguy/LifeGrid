@@ -2,7 +2,7 @@
 
 **Your whole life on one page: one cell per month, one headline per cell.**
 
-**[Open Life Grid →](https://mygrid.fyi/)** · runs in your browser, no account, no server
+**[Open Life Grid →](https://mygrid.fyi/)** · [What it is →](https://mygrid.fyi/lifegrid) · runs in your browser, no account, no server
 
 Each row is a year (labelled with your age) and each column a month. A cell holds the single most
 memorable thing from that month in a few words. Cells are tinted by where you lived, and the colours

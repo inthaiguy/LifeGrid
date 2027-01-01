@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:reader && tsc --noEmit && vite build",
+    "build": "npm run build:reader && npm run build:landing && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "build:reader": "esbuild src/lifegrid.ts --format=esm --target=es2020 --outfile=public/lifegrid.js"
+    "build:reader": "esbuild src/lifegrid.ts --format=esm --target=es2020 --outfile=public/lifegrid.js",
+    "build:landing": "esbuild src/landing.ts --bundle --minify --format=esm --target=es2020 --outfile=public/lifegrid/import.js",
+    "sync:landing": "node scripts/sync-landing.mjs",
+    "check:landing": "node scripts/sync-landing.mjs --check"
   },
   "dependencies": {
     "react": "^18.3.1",

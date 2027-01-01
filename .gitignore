@@ -4,4 +4,5 @@ dist/
 .env*
 data/private/
 public/lifegrid.js
+public/lifegrid/import.js
 art/
