@@ -128,7 +128,7 @@ See [open-questions.md](open-questions.md). Settled choices are in [decisions.md
 
 Views are drop-in. Each one is a single file in `src/views/`, and the app picks up any file added there.
 `docs/making-a-view.md` is a guide written so that a person, or an AI assistant given the file, can build
-a new view from it alone, either inside this app or on another site that accepts a pasted MyGrid link.
+a new view from it alone, either inside this app or on another site that accepts a pasted Life Grid link.
 
 - `src/lifegrid.ts` — the standalone reader: one file, no dependencies. It turns a link or JSON export
   into plain data and has the helpers views need. `npm run build:reader` writes it as `public/lifegrid.js`.

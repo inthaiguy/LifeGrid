@@ -1,8 +1,8 @@
-# MyGrid
+# Life Grid
 
 **Your whole life on one page: one cell per month, one headline per cell.**
 
-**[Open MyGrid →](https://mygrid.fyi/)** · runs in your browser, no account, no server
+**[Open Life Grid →](https://mygrid.fyi/)** · runs in your browser, no account, no server
 
 Each row is a year (labelled with your age) and each column a month. A cell holds the single most
 memorable thing from that month in a few words. Cells are tinted by where you lived, and the colours
@@ -86,7 +86,7 @@ One file, no dependencies, served with open CORS. `read` takes a link, a bare pa
 <script type="module">
   import { read, pickEvents, fmt } from 'https://mygrid.fyi/lifegrid.js';
 
-  const life = await read(location.hash || prompt('Paste a MyGrid link'));  // null if not a MyGrid link
+  const life = await read(location.hash || prompt('Paste a Life Grid link'));  // null if not a Life Grid
   for (const ev of life ? pickEvents(life, 10) : []) {
     const li = document.createElement('li');
     li.textContent = `${fmt(ev.month)}, age ${ev.age}: ${ev.text}`;   // textContent, never innerHTML
