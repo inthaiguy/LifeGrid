@@ -51,7 +51,7 @@ export default function App() {
   const [copied, setCopied] = useState('');
   const own = link.replace('#s.', '#'); // the owner link: opens the grid for editing
   const mail = (subject: string, body: string) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const sendLink = (t: string) => { if (typeof navigator.share === 'function') navigator.share({ title: 'My Life Grid', url: t }).catch(() => {}); else doCopy(t === own ? 'own' : 'share', t); }; // the phone's share sheet, or copy where there is none
+  const sendLink = (t: string) => { if (typeof navigator.share === 'function') navigator.share({ title: 'MyGrid', url: t }).catch(() => {}); else doCopy(t === own ? 'own' : 'share', t); }; // the phone's share sheet, or copy where there is none
   const doCopy = (k: string, t: string) => { copyText(t).then((ok) => { if (!ok) return; setCopied(k); setTimeout(() => setCopied(''), 1500); }); };
   const [bad, setBad] = useState(false);
   const hist = useRef<string[]>(VIEWING ? [] : loadHist(s.id));
@@ -91,7 +91,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = s.name ? `${s.name}’s Life` : 'Life Grid';
+    document.title = s.name ? `${s.name}’s Life` : 'MyGrid';
     if (VIEWING) return;
     if (saveSheet(s)) setTick((n) => n + 1); // a sheet new to this device: refresh the list
     if (s.birth) encode(s).then((h) => { history.replaceState(null, '', '#' + h); setLink(location.origin + location.pathname + '#s.' + h); }).catch(() => {});
@@ -196,7 +196,7 @@ export default function App() {
   };
   const download = () => save(toCSV(s), 'text/csv', 'life-grid.csv');
   const downloadJSON = () => save(toJSON(s), 'application/json', 'life-grid.json');
-  const title = s.name ? `${s.name}’s Life` : 'Life Grid';
+  const title = s.name ? `${s.name}’s Life` : 'MyGrid';
   const todo = pending(s);
   const placeTodo = todo.filter((t) => PLACE_TOPICS.includes(t)), otherTodo = todo.filter((t) => !PLACE_TOPICS.includes(t));
   const placeAsking = asking && !conflict && !!view && PLACE_TOPICS.includes(view.stage); // which section holds the question on show
@@ -416,7 +416,7 @@ export default function App() {
                     <button className="icon" aria-label="Share" title="Share" onClick={() => sendLink(own)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg></button>
                   </div>
                   <div className="acts">
-                    <a className="link" href={mail('My Life Grid', `Keep this link to come back to my life grid:\n\n${own}`)}>Email it to myself</a>
+                    <a className="link" href={mail('MyGrid', `Keep this link to come back to my life grid:\n\n${own}`)}>Email it to myself</a>
                   </div>
                   <p className="dim small">Nothing is stored on our servers. Bookmark this page or add it to your home screen, and save the link again after a big session — it changes as you add cells. Keep it private: anyone with it can edit.</p>
                 </div>
@@ -430,7 +430,7 @@ export default function App() {
                     <button className="icon" aria-label="Share" title="Share" onClick={() => sendLink(link)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg></button>
                   </div>
                   <div className="acts">
-                    <a className="link" href={mail('My Life Grid', `Here’s my life grid:\n\n${link}`)}>Send by email</a>
+                    <a className="link" href={mail('MyGrid', `Here’s my life grid:\n\n${link}`)}>Send by email</a>
                   </div>
                   <p className="dim small">Anyone with this link can look, but not change anything.</p>
                 </div>

@@ -80,7 +80,7 @@ Then open http://localhost:5173. `npm run build` type-checks and builds to `dist
 - Mockup of the onboarding flow, with the question script written out.
 - Sketches of the timeline and parallel-timeline views.
 
-### Phase 1 — Web app, data in the URL (built, except CSV import)
+### Phase 1 — Web app, data in the URL (built)
 - Static single-page app, no backend. The whole grid is compressed into the URL fragment
   and unpacked on load; every edit rewrites the URL. Sharing the URL shares the grid.
 - Grid view with editing, home-location spans, completeness counter.
@@ -128,7 +128,7 @@ See [open-questions.md](open-questions.md). Settled choices are in [decisions.md
 
 Views are drop-in. Each one is a single file in `src/views/`, and the app picks up any file added there.
 `docs/making-a-view.md` is a guide written so that a person, or an AI assistant given the file, can build
-a new view from it alone, either inside this app or on another site that accepts a pasted Life Grid link.
+a new view from it alone, either inside this app or on another site that accepts a pasted MyGrid link.
 
 - `src/lifegrid.ts` — the standalone reader: one file, no dependencies. It turns a link or JSON export
   into plain data and has the helpers views need. `npm run build:reader` writes it as `public/lifegrid.js`.
