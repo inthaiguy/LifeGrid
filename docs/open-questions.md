@@ -1,7 +1,7 @@
 # Open questions
 
 ## Product
-- Name. "Life Grid" is a placeholder.
+- Name. "MyLife" (mylife.fyi) is the working name; "Life Grid" is the old placeholder.
 - Is the grid for one person only, or can it hold tabs for family members (as the source sheet does)?
 - How should travel-heavy months be coloured — by home base only, or can a cell show a second "was away in" colour?
 - What counts as done? 100% filled, or is "nothing memorable" a valid answer that closes a cell?
