@@ -26,6 +26,25 @@ Months that a source only gives as a year are marked "to confirm". The source fi
 - **Yours to keep.** Export JSON or CSV, import a sheet, undo any change.
 - **Works on a phone** as well as a large screen.
 
+## Keyboard
+
+Press Tab to reach the grid, then:
+
+| Key | Action |
+|---|---|
+| `←` `→` | Previous or next month |
+| `↑` `↓` | Same month, a year earlier or later |
+| `Home` `End` | January or December of that year |
+| `Ctrl`/`⌘` + `Home` `End` | The birth month or the latest month |
+| `Page Up` `Page Down` | Ten years earlier or later |
+| `T` | The latest month |
+| `Enter` | Edit the cell |
+| `Delete` | Clear the cell |
+| `Ctrl`/`⌘` + `Z` | Undo |
+| `Ctrl`/`⌘` + `Shift` + `Z`, or `Ctrl` + `Y` | Redo |
+
+The month the keys are on shows its headline, as hovering does. Redo lasts until the page is closed.
+
 ## The data: a whole life in a link
 
 A life is five things: `name`, `birth` (month and place), `homes` (where you lived, in order), `stays`

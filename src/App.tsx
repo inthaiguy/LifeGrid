@@ -27,6 +27,7 @@ const boot = (): State => { migrate(); const id = openId(), s = id ? loadSheet(i
 const sameKey = async (s: State) => { const { t, ...p } = (await decode(await encode(s))) ?? {}; return JSON.stringify(p); };
 
 const WIDE = '(min-width: 760px)';
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform); // which key to name in hints: ⌘ or Ctrl
 const VIEWING = location.hash.startsWith('#s.'); // a shared link: read-only, nothing stored on this device
 
 // navigator.clipboard only exists on https and localhost; over plain http (a LAN or Tailscale
@@ -55,6 +56,7 @@ export default function App() {
   const doCopy = (k: string, t: string) => { copyText(t).then((ok) => { if (!ok) return; setCopied(k); setTimeout(() => setCopied(''), 1500); }); };
   const [bad, setBad] = useState(false);
   const hist = useRef<string[]>(VIEWING ? [] : loadHist(s.id));
+  const future = useRef<string[]>([]); // states undone in this visit, for redo; any new edit empties it
   const [shift, setShift] = useState(0); // clicks on the view switcher, to replay its dot animation
   const [tick, setTick] = useState(0); // bumped when another tab changes the list of sheets
   const sRef = useRef(s); sRef.current = s;
@@ -99,7 +101,7 @@ export default function App() {
   }, [s]);
 
   const commit = (fn: (d: State) => void) => {
-    hist.current.push(JSON.stringify(s));
+    hist.current.push(JSON.stringify(s)); future.current = [];
     if (hist.current.length > 300) hist.current.shift();
     saveHist(s.id, hist.current);
     history.pushState(null, '', location.href); // so the browser's back swipe steps back one answer
@@ -122,7 +124,7 @@ export default function App() {
     }
     const d: State = { ...blank(), ...g, queue: [], done: true };
     if (t?.length) resume(d, t);
-    hist.current = []; setS(d); setEditing(null); setIntro(false); setCoach(false);
+    hist.current = []; future.current = []; setS(d); setEditing(null); setIntro(false); setCoach(false);
     return true;
   };
   const [paste, setPaste] = useState(''), [pasteBad, setPasteBad] = useState(false);
@@ -136,22 +138,52 @@ export default function App() {
     if (id === s.id) { deleteCurrent(); return; }
     deleteSheet(id); setTick((n) => n + 1);
   };
-  const back = () => { const prev = hist.current.pop(); saveHist(s.id, hist.current); if (prev) setS({ ...JSON.parse(prev), changed: [] }); };
+  const back = () => { const prev = hist.current.pop(); saveHist(s.id, hist.current); if (prev) { future.current.push(JSON.stringify(s)); setS({ ...JSON.parse(prev), changed: [] }); } };
+  const redo = () => { const next = future.current.pop(); if (!next) return; hist.current.push(JSON.stringify(s)); saveHist(s.id, hist.current); setS({ ...JSON.parse(next), changed: [] }); };
+  const say = (t: string) => { setToast(t); setTimeout(() => setToast(''), 4500); };
+  const clearCell = (at: YM) => { commit((d) => { delete d.cells[at]; d.changed.push(at); }); say(`Cleared ${fmt(at)}. ${MAC ? '⌘Z' : 'Ctrl+Z'} puts it back.`); };
+
+  // Undo and redo from the keyboard: Ctrl or Cmd+Z, and Shift with it (or Ctrl+Y) to redo. Left to the
+  // browser while typing in a field, and off while a dialog is open.
+  const onKey = useRef((_: KeyboardEvent) => {}); onKey.current = (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || editing || importing || intro) return;
+    const k = e.key.toLowerCase(), el = e.target as HTMLElement | null;
+    if (k !== 'z' && k !== 'y') return;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    const again = k === 'y' || e.shiftKey;
+    if (again ? !future.current.length : !hist.current.length) return;
+    e.preventDefault(); if (again) redo(); else back();
+  };
+  useEffect(() => {
+    if (VIEWING) return;
+    const f = (e: KeyboardEvent) => onKey.current(e);
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
+  }, []);
+
+  // A cell opened from the keyboard gets the keyboard back when its editor closes. One opened by a
+  // click or a tap does not, so no focus ring or tooltip appears for people who are not using keys.
+  const fromKeys = useRef<YM | null>(null);
+  const openCell = (at: YM) => { fromKeys.current = document.activeElement?.matches('button[data-ym]:focus-visible') ? at : null; setEditing(at); };
+  useEffect(() => {
+    if (editing) return;
+    const at = fromKeys.current; fromKeys.current = null;
+    if (at) document.querySelector<HTMLElement>(`button[data-ym="${at}"]`)?.focus({ preventScroll: true });
+  }, [editing]);
 
   // Sheets: several grids on this device, each stored under its own key (src/sheets.ts).
   const switchTo = (id: string) => {
     const n = loadSheet(id); if (!n) return;
-    hist.current = loadHist(id); markOpen(id);
+    hist.current = loadHist(id); future.current = []; markOpen(id);
     setS(n); setEditing(null); setIntro(false); setCoach(false); if (!wide) setMenu(false);
   };
   const newSheet = () => {
-    hist.current = []; history.replaceState(null, '', location.pathname);
+    hist.current = []; future.current = []; history.replaceState(null, '', location.pathname);
     setS(blank()); setEditing(null); setCoach(false); setIntro(true); setMenu(false);
   };
   const deleteCurrent = () => {
     const id = s.id; deleteSheet(id); history.replaceState(null, '', location.pathname);
     const next = listSheets()[0];
-    if (next) switchTo(next.id); else { hist.current = []; setS(blank()); setMenu(true); }
+    if (next) switchTo(next.id); else { hist.current = []; future.current = []; setS(blank()); setMenu(true); }
     setTick((n) => n + 1);
   };
   // Another tab saved a sheet: follow it if it is the one open here, and refresh the list either way.
@@ -260,7 +292,7 @@ export default function App() {
           onImport={() => { setIntro(false); setImporting(true); }}
           onSkip={() => { setIntro(false); setMenu(true); }} />}
         <main>{s.birth || VIEWING
-          ? <Shown life={s as Life} s={s} read={read} onCell={VIEWING ? undefined : setEditing} />
+          ? <Shown life={s as Life} s={s} read={read} onCell={VIEWING ? undefined : openCell} onClear={VIEWING ? undefined : clearCell} />
           : ( // a blank sheet: a seedling pressed into the page; tapping it opens the first question
             <button className="seedling" onClick={() => setMenu(true)} aria-label="Begin your life grid: open the first question">
               <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -451,7 +483,8 @@ export default function App() {
               </details>)}
             <span className="grow" />
             {!s.birth && <button className="link" onClick={() => setImporting(true)}>Already have a life sheet? Import it</button>}
-            {hist.current.length > 0 && !asking && <button className="link" onClick={back}>Undo last change</button>}
+            {hist.current.length > 0 && !asking && <button className="link" onClick={back} title={MAC ? '⌘Z' : 'Ctrl+Z'}>Undo last change</button>}
+            {future.current.length > 0 && !asking && <button className="link" onClick={redo} title={MAC ? '⇧⌘Z' : 'Ctrl+Shift+Z'}>Redo</button>}
             {s.birth && <button className="link danger" onClick={() => { if (confirm(sheets.length > 1 ? 'Delete this grid from this device? Other grids are kept.' : 'Erase this grid and start over?')) deleteCurrent(); }}>{sheets.length > 1 ? 'Delete this grid' : 'Start over'}</button>}
   <a className="link repo" href="https://github.com/inthaiguy/LifeGrid" target="_blank" rel="noopener noreferrer">Contribute or fork on GitHub</a>
           </nav>

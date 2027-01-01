@@ -13,6 +13,8 @@ export interface ViewProps {
   s: State;
   /** Call with a month ("YYYY-MM") when the person picks an event, to open that month's editor. Absent on a shared, read-only link. */
   onCell?: (at: YM) => void;
+  /** Call with a month to clear its headline (the change can be undone). Absent on a shared, read-only link. */
+  onClear?: (at: YM) => void;
   /** Only meaningful for views that set `readable`: full screen shows the words in the cells. */
   read?: boolean;
 }

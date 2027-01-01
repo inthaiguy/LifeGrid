@@ -9,6 +9,6 @@ export const view: ViewDef = {
   readable: true, // full screen shows the words in the cells
 };
 
-export default function View({ s, read, onCell }: ViewProps) {
-  return <Grid s={s} read={!!read} full onCell={onCell} />;
+export default function View({ s, read, onCell, onClear }: ViewProps) {
+  return <Grid s={s} read={!!read} full onCell={onCell} onClear={onClear} />;
 }
