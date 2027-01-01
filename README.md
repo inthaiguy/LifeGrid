@@ -25,9 +25,19 @@ A working web app (Phase 1). It runs entirely in the browser with no backend.
   screen), plus full screen and a hover tooltip on every cell.
 - **Season colours**: homes and the age column run along a spring → summer → fall →
   winter ramp, to match the season of a person's life.
-- **Shelf menu** (slides in from the left) holds all the work: questions, completion
-  stats, jump to a topic, sharing, undo, CSV download, start over. Closed, only the
-  sheet shows. On a phone the questions sit in a bottom panel that swipes away and back.
+- **Welcome flow**: a short animated introduction (with synthesised sound, which can be turned
+  off) before the first questions.
+- **Shelf menu** (slides in from the left) holds all the work: Views, Places, Questions,
+  completion stats, jump to a topic, sharing, undo, import, CSV and JSON download,
+  Appearance (themes, sounds), start over. Closed, only the sheet shows. On a phone the
+  questions sit in a bottom panel that swipes away and back.
+- **Views that unlock as the grid fills in**: Grid (always), Horizontal timeline (5%),
+  Timeline with significant events (10%), Vertical timeline, Tech timeline and Spiral (20%),
+  Tree (35%), Voyager (50%). A shared link shows every view. See `docs/unlocks-and-sound.md`.
+- **Places**: rename a home or a temporary stay and its "Move to …" headline follows.
+- **Import and export**: paste a sheet (Google Sheets or Excel cells), choose a CSV, or import
+  a `life-grid/1` JSON export. Download the grid as CSV or JSON (`docs/data-format.md`).
+- **Themes**: look and feel is a JSON file in `themes/` (`docs/themes.md`).
 - **Cell editor**: click a cell to set its headline. A Google Photos icon opens your own
   photos for that month and year.
 - **Sharing**: the whole grid lives in the URL. Your own link reopens the grid for
@@ -45,6 +55,9 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm run build` type-checks and builds to `dist/`.
+
+The app is a static site, so `dist/` can be served from any static host. It is meant to live at
+https://mygrid.fyi.
 
 ## Privacy
 
@@ -82,7 +95,7 @@ Then open http://localhost:5173. `npm run build` type-checks and builds to `dist
 - Mockup of the onboarding flow, with the question script written out.
 - Sketches of the timeline and parallel-timeline views.
 
-### Phase 1 — Web app, data in the URL (built, except CSV import)
+### Phase 1 — Web app, data in the URL (built)
 - Static single-page app, no backend. The whole grid is compressed into the URL fragment
   and unpacked on load; every edit rewrites the URL. Sharing the URL shares the grid.
 - Grid view with editing, home-location spans, completeness counter.
@@ -141,8 +154,14 @@ a new view from it alone, either inside this app or on another site that accepts
 
 ```
 src/        the app: App.tsx (layout, shelf, cell editor), Grid.tsx (the sheet),
-            script.ts (question script), model.ts (state, colours),
-            share.ts (URL encoding), photos.ts (Google Photos links)
-data/       fictional sample data; private/ is local only and ignored by git
-docs/       scope notes, question script, decisions
+            Welcome.tsx and Coach.tsx (first-run flow), script.ts (question script),
+            model.ts (state, colours), share.ts (URL encoding), import.ts (sheet/CSV/JSON import),
+            places.ts (place edits), theme.ts, sound.ts, photos.ts (Google Photos links),
+            world.ts and tech.ts (event data for the timelines)
+src/views/  one file per view (grid, timelines, tree, spiral, voyager, tech timeline)
+themes/     one JSON file per theme
+data/       fictional and public-figure sample sheets (data/samples/, data/*.json);
+            private/ is local only and ignored by git
+docs/       scope notes, question script, decisions, data format, themes, unlocks and sound
+examples/   a working outside view, served at /examples/ by the dev server
 ```
