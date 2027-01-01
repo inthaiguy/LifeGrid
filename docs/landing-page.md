@@ -3,7 +3,7 @@
 The intro page is served at two addresses and must read the same at both:
 
 - https://ourok.com/lifegrid — the source. It is the `app/lifegrid` route of the ourok.com project
-  (`gitlab.com/bangkok1/nextjs-boilerplate`, branch `main`), with its images in `public/lifegrid/`.
+  (`gitlab.com/bangkok1/nextjs-ourok`, cloned on the M1 Mac mini at `~/GitHub/ourok.com`, branch `main`), with its images in `public/lifegrid/`.
 - https://mygrid.fyi/lifegrid — a copy, kept in this repository as `public/lifegrid/`.
 
 **Edit the source, never the copy.** `public/lifegrid/` is written by a script and is overwritten on
